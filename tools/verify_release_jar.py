@@ -12,7 +12,7 @@ def main():
     parser.add_argument("version", help="Exact Git tag or Gradle mod_version")
     args = parser.parse_args()
     version = args.version
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+\-]{0,127}", version):
+    if not re.fullmatch(r"[0-9][A-Za-z0-9._+\-]{0,127}", version):
         parser.error("invalid mod version")
     jar = Path("build/libs") / f"jigsawPP-{version}.jar"
     with zipfile.ZipFile(jar) as archive:

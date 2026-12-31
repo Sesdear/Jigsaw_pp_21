@@ -6,8 +6,8 @@ plugins {
 }
 
 version = providers.gradleProperty('mod_version').get()
-if (!(version ==~ /[A-Za-z0-9][A-Za-z0-9._+\-]{0,127}/)) {
-    throw new GradleException("Invalid mod_version: use letters, digits, dots, underscores, plus or hyphens")
+if (!(version ==~ /[0-9][A-Za-z0-9._+\-]{0,127}/)) {
+    throw new GradleException("Invalid mod_version: start with a digit; use letters, digits, dots, underscores, plus or hyphens")
 }
 group = 'net.svisvi.jigsawpp'
 
