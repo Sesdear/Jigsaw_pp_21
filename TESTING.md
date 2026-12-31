@@ -1,6 +1,6 @@
 # Ручная проверка порта Jigsaw Things 2 на NeoForge 1.21.1
 
-Автоматические проверки: `./gradlew runGameTestServer` (12 тестов, `src/gametest`: `JigsawGameTests` — 8 тестов порта, `PortFixTests` — 4 теста исправлений по решениям владельца), `./gradlew runServer` (выделенный сервер до `Done`).
+Автоматические проверки: `./gradlew runGameTestServer` (18 тестов, `src/gametest`: `JigsawGameTests` — 8 тестов порта, `PortFixTests` — 4 теста исправлений, `PlaytestReportTests` — 6 тестов игрового поведения), `./gradlew runServer` (выделенный сервер до `Done`).
 `./gradlew runClientTest` запускается с тестовым набором на classpath: плагин `gametest/client/PortCheckJeiPlugin` через 20 тиков после старта JEI пишет в `run/logs/latest.log` строки `[jeicheck]` — что JEI показывает в слоте результата рецептов paddle и arm (ожидается `x2`).
 Готовая сцена для глаз: `./gradlew runClientTest` загружает мир `run/saves/porttest` — датапак `porttest` ставит мобов, стойки с бронёй, блоки и по таймеру включает оверлеи и «пургеновое» небо (см. `run/saves/porttest/datapacks/porttest`).
 
@@ -109,16 +109,16 @@
 
 ## CI/CD и сборка по тегу
 
-GitHub Actions запускает GameTests и обычный тестовый task Gradle при push в `port/1.21.1`, pull request и ручном запуске. При отправке нового тега дополнительно собирается JAR, но только после успешных тестов. Версия тега используется без изменений, включая префикс `v`, если он задан. Например:
+GitHub Actions запускает GameTests и обычный тестовый task Gradle при push в `port/1.21.1`, pull request и ручном запуске. При отправке нового тега дополнительно собирается JAR, но только после успешных тестов. Версия тега используется без изменений и должна начинаться с цифры: например, `0.4.0-beta`, без префикса `v`. CI требует свежего итогового отчёта GameTestServer о завершении всех объявленных тестов; одного `BUILD SUCCESSFUL` недостаточно. Например:
 
 ```bash
-git tag Beta-0.4
-git push origin Beta-0.4
+git tag 0.4.0-beta
+git push origin 0.4.0-beta
 ```
 
-В Actions → соответствующий запуск → Artifacts будет `jigsawPP-Beta-0.4`, содержащий JAR и SHA-256. Версия внутри `META-INF/neoforge.mods.toml` также будет `Beta-0.4`. Проверка JAR не допускает расхождения и попадания GameTests в артефакт. При обычном push без тега публикации JAR нет. Локальная версия по умолчанию указана в `gradle.properties`; её можно переопределить:
+В Actions → соответствующий запуск → Artifacts будет `jigsawPP-0.4.0-beta`, содержащий JAR и SHA-256. Версия внутри `META-INF/neoforge.mods.toml` также будет `0.4.0-beta`. Проверка JAR не допускает расхождения и попадания GameTests в артефакт. При обычном push без тега публикации JAR нет. Локальная версия по умолчанию указана в `gradle.properties`; её можно переопределить:
 
 ```bash
-./gradlew -Pmod_version=Beta-0.4 build
-python3 tools/verify_release_jar.py Beta-0.4
+./gradlew -Pmod_version=0.4.0-beta build
+python3 tools/verify_release_jar.py 0.4.0-beta
 ```

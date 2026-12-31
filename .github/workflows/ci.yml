@@ -42,8 +42,8 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          if [[ ! "$TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$ ]]; then
-            echo "::error::Use a version tag with letters, digits, dots, underscores, plus signs or hyphens."
+          if [[ ! "$TAG" =~ ^[0-9][A-Za-z0-9._+-]{0,127}$ ]]; then
+            echo "::error::Use a version tag starting with a digit, e.g. 0.4.0-beta."
             exit 1
           fi
           printf 'MOD_VERSION=%s\n' "$TAG" >> "$GITHUB_ENV"
@@ -52,7 +52,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="${MOD_VERSION:-ci-version-check}"
+          expected="${MOD_VERSION:-0.0.0-ci-check}"
           ./gradlew --no-daemon --console=plain --stacktrace "-Pmod_version=$expected" generateModMetadata
           python3 - "$expected" <<'PYTHON'
           import sys, tomllib
@@ -65,13 +65,19 @@ jobs:
           print(f"Generated mod metadata verified: {expected}")
           PYTHON
 
+      - name: Test the GameTest result verifier
+        run: python3 -m unittest discover -s tools -p 'test_verify_gametests.py'
+
       - name: Run unit tests and NeoForge GameTests
         shell: bash
         run: |
           set -euo pipefail
           args=()
           if [[ -n "${MOD_VERSION:-}" ]]; then args+=("-Pmod_version=$MOD_VERSION"); fi
-          ./gradlew --no-daemon --console=plain --stacktrace "${args[@]}" test runGameTestServer
+          # A new transcript for this invocation; never accept an earlier run's log.
+          mkdir -p build/ci-diagnostics
+          ./gradlew --no-daemon --console=plain --stacktrace "${args[@]}" test runGameTestServer 2>&1 | tee build/ci-diagnostics/gametests.log
+          python3 tools/verify_gametests.py build/ci-diagnostics/gametests.log
 
       - name: Upload diagnostics when tests fail
         if: failure()
@@ -79,6 +85,7 @@ jobs:
         with:
           name: test-diagnostics
           path: |
+            build/ci-diagnostics/
             run-gametest/logs/
             run-gametest/crash-reports/
             build/reports/tests/
