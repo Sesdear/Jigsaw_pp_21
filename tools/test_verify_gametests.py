@@ -8,7 +8,7 @@ PREFIX = "[12:00:00] [Server thread/INFO] [minecraft/GameTestServer]: "
 
 
 def summary(count, passed=None):
-    text = PREFIX + f"========= {count} GAME TESTS COMPLETE ======================\n"
+    text = PREFIX + f"========= {count} GAME TESTS COMPLETE IN 23.31 s ======================\n"
     if passed is not None:
         text += PREFIX + f"All {passed} required tests passed :)\n"
     return text

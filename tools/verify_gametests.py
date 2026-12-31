@@ -7,7 +7,7 @@ from pathlib import Path
 # Minecraft's GameTestServer emits these two separate lines when it finishes.
 # Restrict to the GameTestServer logger, rather than Gradle's exit message.
 LOGGER = r"\bGameTestServer(?:/[^\]]*)?\]:\s*"
-COMPLETE = re.compile(LOGGER + r"=+\s*(\d+) GAME TESTS COMPLETE\s*=+\s*$")
+COMPLETE = re.compile(LOGGER + r"=+\s*(\d+) GAME TESTS COMPLETE IN \d+(?:\.\d+)? s\s*=+\s*$")
 PASSED = re.compile(LOGGER + r"All (\d+) required tests passed :\)\s*$")
 ANNOTATION = re.compile(r"^\s*@GameTest(?:\s*\(|\s*$)", re.MULTILINE)
 
